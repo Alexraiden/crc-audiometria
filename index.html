@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expansor de Fonemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1a2e;
+      --ink-light: #4a4a6a;
+      --bg: #f8f6f1;
+      --card: #ffffff;
+      --accent: #0f3460;
+      --accent-hover: #1a5276;
+      --success: #2e7d32;
+      --success-bg: #e8f5e9;
+      --success-border: #a5d6a7;
+      --warn-bg: #fff3e0;
+      --warn-border: #ffcc80;
+      --warn-text: #e65100;
+      --border: #e0dcd4;
+      --border-focus: #0f3460;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 36px 40px 32px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      top: -40%; right: -10%;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      position: relative;
+    }
+    .header p {
+      margin-top: 6px;
+      font-size: 14px;
+      opacity: 0.6;
+      font-weight: 400;
+    }
+
+    /* ── Main ── */
+    .main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    /* ── How it works ── */
+    .how-box {
+      background: #eef2f9;
+      border: 1px solid #c5d4e8;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #1a3a5c;
+    }
+    .how-box strong { font-size: 14px; }
+    .how-box code {
+      background: #fff;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #d4d4d4;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .how-box em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    /* ── Label row ── */
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--ink-light);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      border: none;
+      border-radius: 7px;
+      font-family: var(--sans);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid #bbb;
+      color: #666;
+      padding: 5px 14px;
+      font-size: 12px;
+    }
+    .btn-ghost:hover { border-color: #888; color: #333; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: white;
+      padding: 12px 36px;
+      font-size: 15px;
+      margin-bottom: 28px;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      filter: none;
+    }
+    .btn-copy {
+      background: var(--accent);
+      color: white;
+      padding: 6px 18px;
+      font-size: 12px;
+    }
+    .btn-copy.copied { background: var(--success); }
+
+    /* ── Textarea ── */
+    .textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 16px 18px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: var(--card);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 16px;
+    }
+    .textarea:focus { border-color: var(--border-focus); }
+    .textarea::placeholder { color: #aaa; }
+
+    /* ── Output ── */
+    .output-area {
+      animation: slideUp 0.35s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .replacements-box {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+    .replacements-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 12px;
+    }
+    .replacement-item {
+      background: #fff;
+      border: 1px solid #c8e6c9;
+      border-radius: 7px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .replacement-item:last-child { margin-bottom: 0; }
+    .replacement-old {
+      color: #999;
+      text-decoration: line-through;
+    }
+    .replacement-new {
+      color: #1b5e20;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--warn-text);
+    }
+
+    .result-box {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 22px;
+      font-size: 14px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      color: #222;
+    }
+
+    /* ── Details / Table ── */
+    details {
+      margin-top: 36px;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      padding: 8px 0;
+      list-style: none;
+    }
+    details summary::before {
+      content: '▸ ';
+    }
+    details[open] summary::before {
+      content: '▾ ';
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 12.5px;
+    }
+    .ref-table thead tr {
+      background: var(--ink);
+      color: white;
+    }
+    .ref-table th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .ref-table td {
+      padding: 9px 16px;
+      border-bottom: 1px solid #eee;
+    }
+    .ref-table tbody tr:nth-child(even) { background: #fafafa; }
+    .ref-table .phoneme-cell {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .ref-table .sonoro { color: var(--success); }
+    .ref-table .sordo { color: #c62828; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .header { padding: 28px 20px 24px; }
+      .header h1 { font-size: 22px; }
+      .main { padding: 24px 16px 48px; }
+      .btn-primary { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Expansor de Fonemas</h1>
+    <p>Transforma sustituciones abreviadas en descripciones fonológicas completas</p>
+  </div>
+
+  <div class="main" id="app"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script>
+    const { useState, useCallback } = React;
+    const e = React.createElement;
+
+    // ── Phoneme table ──
+    const TABLE = {
+      "m":  { modo:"nasal", punto:"bilabial", sonoridad:"sonoro" },
+      "\u0271": { modo:"nasal", punto:"labiodental", sonoridad:"sonoro" },
+      "n":  { modo:"nasal", punto:"alveolar", sonoridad:"sonoro" },
+      "\u00f1": { modo:"nasal", punto:"palatal", sonoridad:"sonoro" },
+      "\u0272": { modo:"nasal", punto:"palatal", sonoridad:"sonoro" },
+      "\u014b": { modo:"nasal", punto:"velar", sonoridad:"sonoro" },
+      "p":  { modo:"oclusivo", punto:"bilabial", sonoridad:"sordo" },
+      "b":  { modo:"oclusivo", punto:"bilabial", sonoridad:"sonoro" },
+      "t":  { modo:"oclusivo", punto:"alveolar", sonoridad:"sordo" },
+      "d":  { modo:"oclusivo", punto:"alveolar", sonoridad:"sonoro" },
+      "k":  { modo:"oclusivo", punto:"velar", sonoridad:"sordo" },
+      "g":  { modo:"oclusivo", punto:"velar", sonoridad:"sonoro" },
+      "f":  { modo:"fricativo", punto:"labiodental", sonoridad:"sordo" },
+      "v":  { modo:"fricativo", punto:"labiodental", sonoridad:"sonoro" },
+      "s":  { modo:"fricativo", punto:"alveolar", sonoridad:"sordo" },
+      "\u029d": { modo:"fricativo", punto:"palatal", sonoridad:"sordo" },
+      "x":  { modo:"fricativo", punto:"velar", sonoridad:"sordo" },
+      "j":  { modo:"fricativo", punto:"velar", sonoridad:"sordo" },
+      "\u0263": { modo:"fricativo", punto:"velar", sonoridad:"sonoro" },
+      "rr": { modo:"vibrante m\u00faltiple", punto:"alveolar", sonoridad:"sonoro" },
+      "r":  { modo:"vibrante simple", punto:"alveolar", sonoridad:"sonoro" },
+      "\u027e": { modo:"vibrante simple", punto:"alveolar", sonoridad:"sonoro" },
+      "l":  { modo:"lateral", punto:"alveolar", sonoridad:"sonoro" },
+      "\u028e": { modo:"lateral", punto:"palatal", sonoridad:"sonoro" },
+      "ll": { modo:"lateral", punto:"palatal", sonoridad:"sonoro" },
+      "t\u0283": { modo:"africado", punto:"palatal", sonoridad:"sordo" },
+      "ch": { modo:"africado", punto:"palatal", sonoridad:"sordo" },
+      "w":  { modo:"deslizante", punto:"labiovelar", sonoridad:"sonoro" },
+      "\u025f": { modo:"deslizante", punto:"palatal", sonoridad:"sonoro" },
+      "h":  { modo:"deslizante", punto:"glotal", sonoridad:"sordo" },
+    };
+
+    // Display-only entries for the reference table
+    const TABLE_DISPLAY = ["m","\u0271","n","\u00f1","\u014b","p","b","t","d","k","g",
+      "f","v","s","\u029d","x","\u0263","rr","r","l","\u028e","ll","ch","w","\u025f","h"];
+
+    function getInfo(ph) {
+      const p = ph.toLowerCase().trim();
+      return TABLE[p] || null;
+    }
+
+    function processText(text) {
+      const re = /(?:la\s+)?["«\u201c]([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u029d\u0263\u027e\u028e\u014b\u0272\u0271\u0283\u025f]{1,3})["»\u201d]\s+por\s+(?:la\s+)?["«\u201c]([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u029d\u0263\u027e\u028e\u014b\u0272\u0271\u0283\u025f]{1,3})["»\u201d](?:\s+(?:en\s+)?(?:\()?(\w+)\s+por\s+(\w+)(?:\))?)?/gi;
+
+      const reps = [];
+      const result = text.replace(re, function(match, ph1, ph2, w1, w2) {
+        const i1 = getInfo(ph1);
+        const i2 = getInfo(ph2);
+        if (!i1 || !i2) return match;
+        let word = "";
+        if (w1 && w2) word = " en (" + w1 + " por " + w2 + ")";
+        const expanded = "proceso de sustituci\u00f3n del fonema " +
+          i1.modo + " " + i1.punto + " " + i1.sonoridad + " /" + ph1 + "/ por " +
+          i2.modo + " " + i2.punto + " " + i2.sonoridad + " /" + ph2 + "/" + word;
+        reps.push({ original: match.trim(), expanded: expanded });
+        return expanded;
+      });
+
+      return { result: result, replacements: reps };
+    }
+
+    const EXAMPLE = "En la evaluaci\u00f3n del habla del paciente se observan los siguientes errores:\n" +
+      "- Sustituci\u00f3n de la \"d\" por la \"l\" en codo por colo\n" +
+      "- Sustituci\u00f3n de la \"t\" por la \"d\"\n" +
+      "- Sustituci\u00f3n de la \"s\" por la \"f\"\n" +
+      "- Sustituci\u00f3n de la \"k\" por la \"t\" en casa por tasa\n" +
+      "- Sustituci\u00f3n de la \"r\" por la \"d\" en cara por cada\n" +
+      "- Omisi\u00f3n de la \"s\" en posici\u00f3n final de palabra";
+
+    function App() {
+      const [input, setInput] = useState("");
+      const [output, setOutput] = useState(null);
+      const [copied, setCopied] = useState(false);
+
+      const handleProcess = useCallback(function() {
+        setOutput(processText(input));
+        setCopied(false);
+      }, [input]);
+
+      const handleCopy = useCallback(function() {
+        if (output) {
+          navigator.clipboard.writeText(output.result);
+          setCopied(true);
+          setTimeout(function() { setCopied(false); }, 2000);
+        }
+      }, [output]);
+
+      const loadExample = function() {
+        setInput(EXAMPLE);
+        setOutput(null);
+        setCopied(false);
+      };
+
+      return e("div", null,
+        // How it works
+        e("div", { className: "how-box" },
+          e("strong", null, "\u00bfC\u00f3mo funciona?"), e("br"),
+          "Detecta patrones como ",
+          e("code", null, "\"d\" por la \"l\""),
+          " y los expande autom\u00e1ticamente usando la tabla de fonemas:", e("br"),
+          e("em", null, "\u00abproceso de sustituci\u00f3n del fonema oclusivo alveolar sonoro /d/ por lateral alveolar sonoro /l/\u00bb")
+        ),
+
+        // Label + example button
+        e("div", { className: "label-row" },
+          e("span", { className: "label" }, "Texto del informe"),
+          e("button", { className: "btn btn-ghost", onClick: loadExample }, "Cargar ejemplo")
+        ),
+
+        // Textarea
+        e("textarea", {
+          className: "textarea",
+          value: input,
+          onChange: function(ev) { setInput(ev.target.value); setOutput(null); },
+          placeholder: "Pega aqu\u00ed el texto de tu informe con sustituciones como:\n\"d\" por la \"l\" en codo por colo"
+        }),
+
+        // Process button
+        e("button", {
+          className: "btn btn-primary",
+          disabled: !input.trim(),
+          onClick: handleProcess
+        }, "Procesar informe"),
+
+        // Output
+        output && e("div", { className: "output-area" },
+          output.replacements.length > 0
+            ? e("div", { className: "replacements-box" },
+                e("div", { className: "replacements-title" },
+                  output.replacements.length + " sustituci\u00f3n(es) expandida(s):"),
+                output.replacements.map(function(r, i) {
+                  return e("div", { className: "replacement-item", key: i },
+                    e("div", { className: "replacement-old" }, r.original),
+                    e("div", { className: "replacement-new" }, "\u2192 " + r.expanded)
+                  );
+                })
+              )
+            : e("div", { className: "warn-box" },
+                "No se encontraron patrones de sustituci\u00f3n. Aseg\u00farate de usar el formato: \"X\" por la \"Y\""
+              ),
+
+          // Result label + copy
+          e("div", { className: "label-row", style: { marginBottom: 8 } },
+            e("span", { className: "label" }, "Resultado"),
+            e("button", {
+              className: "btn btn-copy" + (copied ? " copied" : ""),
+              onClick: handleCopy
+            }, copied ? "\u2713 Copiado" : "Copiar")
+          ),
+
+          e("div", { className: "result-box" }, output.result)
+        ),
+
+        // Reference table
+        e("details", null,
+          e("summary", null, "Ver tabla de fonemas de referencia"),
+          e("table", { className: "ref-table" },
+            e("thead", null,
+              e("tr", null,
+                e("th", null, "Fonema"),
+                e("th", null, "Modo"),
+                e("th", null, "Punto"),
+                e("th", null, "Sonoridad")
+              )
+            ),
+            e("tbody", null,
+              TABLE_DISPLAY.map(function(ph, i) {
+                var info = TABLE[ph];
+                return e("tr", { key: ph + i },
+                  e("td", { className: "phoneme-cell" }, "/" + ph + "/"),
+                  e("td", null, info.modo),
+                  e("td", null, info.punto),
+                  e("td", { className: info.sonoridad === "sonoro" ? "sonoro" : "sordo" }, info.sonoridad)
+                );
+              })
+            )
+          )
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("app")).render(e(App));
+  </script>
+</body>
+</html>
