@@ -1,496 +1,1765 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Expansor de Fonemas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Notas de Evolución - CRC (Resolución 30355 de 2022)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (100% AUTOCONTENIDO)
+       ========================================================= */
     :root {
-      --ink: #1a1a2e;
-      --ink-light: #4a4a6a;
-      --bg: #f8f6f1;
-      --card: #ffffff;
-      --accent: #0f3460;
-      --accent-hover: #1a5276;
-      --success: #2e7d32;
-      --success-bg: #e8f5e9;
-      --success-border: #a5d6a7;
-      --warn-bg: #fff3e0;
-      --warn-border: #ffcc80;
-      --warn-text: #e65100;
-      --border: #e0dcd4;
-      --border-focus: #0f3460;
-      --mono: 'JetBrains Mono', monospace;
-      --sans: 'DM Sans', system-ui, sans-serif;
+      --bg-page: #f4f7f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-light: #e2e8f0;
+      --border-focus: #0d7a71;
+
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #0d7a71;
+      --primary-hover: #0a635c;
+      --primary-soft: #e6f4f1;
+      --primary-border: #99d5cc;
+
+      --green-bg: #ecfdf5;
+      --green-text: #047857;
+      --green-border: #a7f3d0;
+
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --amber-border: #fde68a;
+
+      --red-bg: #fef2f2;
+      --red-text: #b91c1c;
+      --red-border: #fecaca;
+
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --blue-border: #bfdbfe;
+
+      --ear-right: #e11d48;
+      --ear-left: #2563eb;
+
+      --radius-card: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Salvaguarda global para que NINGÚN SVG se renderice gigante */
+    svg {
+      width: 20px;
+      height: 20px;
+      max-width: 24px;
+      max-height: 24px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
     }
 
     body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ── Header ── */
-    .header {
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-      padding: 36px 40px 32px;
-      color: white;
-      position: relative;
-      overflow: hidden;
-    }
-    .header::after {
-      content: '';
-      position: absolute;
-      top: -40%; right: -10%;
-      width: 320px; height: 320px;
-      background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-    .header h1 {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      position: relative;
-    }
-    .header p {
-      margin-top: 6px;
-      font-size: 14px;
-      opacity: 0.6;
-      font-weight: 400;
+    /* =========================================================
+       ENCABEZADO
+       ========================================================= */
+    .app-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
     }
 
-    /* ── Main ── */
-    .main {
-      max-width: 860px;
+    .header-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 32px 24px 60px;
-    }
-
-    /* ── How it works ── */
-    .how-box {
-      background: #eef2f9;
-      border: 1px solid #c5d4e8;
-      border-radius: 10px;
-      padding: 18px 22px;
-      margin-bottom: 28px;
-      font-size: 13.5px;
-      line-height: 1.75;
-      color: #1a3a5c;
-    }
-    .how-box strong { font-size: 14px; }
-    .how-box code {
-      background: #fff;
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1px solid #d4d4d4;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-    .how-box em {
-      color: var(--accent);
-      font-style: italic;
-    }
-
-    /* ── Label row ── */
-    .label-row {
+      padding: 14px 20px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d7a71 0%, #115e59 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(13, 122, 113, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       BOTONES GENERALES
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border-light);
+    }
+
+    .btn-secondary:hover {
+      background-color: #eef2f6;
+      color: var(--text-main);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 122, 113, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      background-color: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.copied {
+      background-color: #059669;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL
+       ========================================================= */
+    .main-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 440px 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       SELECTOR DE LICENCIAS
+       ========================================================= */
+    .section-block {
+      margin-bottom: 20px;
+    }
+
+    .section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 8px;
     }
-    .label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--ink-light);
-    }
 
-    /* ── Buttons ── */
-    .btn {
-      border: none;
-      border-radius: 7px;
-      font-family: var(--sans);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid #bbb;
-      color: #666;
-      padding: 5px 14px;
-      font-size: 12px;
-    }
-    .btn-ghost:hover { border-color: #888; color: #333; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      color: white;
-      padding: 12px 36px;
-      font-size: 15px;
-      margin-bottom: 28px;
-    }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-primary:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-      filter: none;
-    }
-    .btn-copy {
-      background: var(--accent);
-      color: white;
-      padding: 6px 18px;
-      font-size: 12px;
-    }
-    .btn-copy.copied { background: var(--success); }
-
-    /* ── Textarea ── */
-    .textarea {
-      width: 100%;
-      min-height: 180px;
-      padding: 16px 18px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.75;
-      color: var(--ink);
-      background: var(--card);
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s;
-      margin-bottom: 16px;
-    }
-    .textarea:focus { border-color: var(--border-focus); }
-    .textarea::placeholder { color: #aaa; }
-
-    /* ── Output ── */
-    .output-area {
-      animation: slideUp 0.35s ease;
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .replacements-box {
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      border-radius: 10px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
-    }
-    .replacements-title {
-      font-size: 13px;
+    .group-tag {
+      font-size: 0.7rem;
       font-weight: 700;
-      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .group-tag.g1 {
+      background-color: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .group-tag.g2 {
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .license-grid-g1 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .license-grid-g2 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .license-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background-color: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .license-pill:hover {
+      border-color: var(--primary-border);
+      background-color: var(--bg-subtle);
+    }
+
+    .license-pill.active {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(13, 122, 113, 0.12);
+    }
+
+    .license-code {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .license-pill.active .license-code {
+      color: var(--primary);
+    }
+
+    .license-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* =========================================================
+       INPUTS DE AUDIOMETRÍA Y EDAD
+       ========================================================= */
+    .divider {
+      height: 1px;
+      background-color: #f1f5f9;
+      margin: 20px 0;
+    }
+
+    .pta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 460px) {
+      .pta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ear-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-right { background-color: var(--ear-right); }
+    .dot-left { background-color: var(--ear-left); }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .number-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 11px 44px 11px 14px;
+      transition: all 0.15s ease;
+    }
+
+    .number-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(13, 122, 113, 0.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .ear-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 7px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.73rem;
+      font-weight: 600;
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid #e2e8f0;
+      min-height: 24px;
+    }
+
+    .ear-badge.level-normal {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .ear-badge.level-mild {
+      background-color: #f0fdfa;
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+
+    .ear-badge.level-mod {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .ear-badge.level-severe {
+      background-color: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+
+    .ear-badge.level-profound {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    /* =========================================================
+       MINI-CALCULADORA DE PTA (COLAPSABLE)
+       ========================================================= */
+    .calc-toggle {
+      width: 100%;
+      margin-top: 14px;
+      background-color: var(--bg-subtle);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .calc-toggle:hover {
+      background-color: var(--primary-soft);
+    }
+
+    .calc-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .calc-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .calc-panel.open {
+      display: block;
+    }
+
+    .calc-row {
       margin-bottom: 12px;
     }
-    .replacement-item {
-      background: #fff;
-      border: 1px solid #c8e6c9;
-      border-radius: 7px;
-      padding: 10px 14px;
-      margin-bottom: 8px;
-      font-size: 12.5px;
-      line-height: 1.65;
-    }
-    .replacement-item:last-child { margin-bottom: 0; }
-    .replacement-old {
-      color: #999;
-      text-decoration: line-through;
-    }
-    .replacement-new {
-      color: #1b5e20;
-      font-weight: 500;
-      margin-top: 4px;
+
+    .calc-row:last-child {
+      margin-bottom: 0;
     }
 
-    .warn-box {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      border-radius: 10px;
-      padding: 16px 22px;
-      margin-bottom: 18px;
-      font-size: 13px;
-      color: var(--warn-text);
+    .calc-row-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .result-box {
-      background: var(--card);
-      border: 2px solid var(--accent);
-      border-radius: 10px;
-      padding: 22px;
-      font-size: 14px;
-      line-height: 1.85;
-      white-space: pre-wrap;
-      color: #222;
+    .freq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
-    /* ── Details / Table ── */
-    details {
-      margin-top: 36px;
-    }
-    details summary {
-      cursor: pointer;
-      font-size: 13px;
+    .freq-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 600;
-      color: #666;
-      padding: 8px 0;
-      list-style: none;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background-color: #ffffff;
+      color: var(--text-main);
     }
-    details summary::before {
-      content: '▸ ';
+
+    .freq-input:focus {
+      outline: none;
+      border-color: var(--primary);
     }
-    details[open] summary::before {
-      content: '▾ ';
+
+    .calc-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 8px;
     }
-    .ref-table {
+
+    /* =========================================================
+       PANEL DE RESULTADOS (COLUMNA DERECHA)
+       ========================================================= */
+    .results-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pills-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border-light);
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .status-pill.apto-sin {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .status-pill.apto-con {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .status-pill.no-apto {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .note-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 155px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      resize: vertical;
+      margin-bottom: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .note-textarea:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 122, 113, 0.1);
+    }
+
+    /* Tarjeta separada de Renovación */
+    .renewal-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .renewal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bae6fd;
+      flex-shrink: 0;
+    }
+
+    .renewal-content {
+      flex: 1;
+    }
+
+    .renewal-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .renewal-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .renewal-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.75);
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+    .renewal-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0369a1;
+    }
+
+    .renewal-value strong {
+      font-size: 1.05rem;
+      color: #0c4a6e;
+    }
+
+    .renewal-rule {
+      font-size: 0.78rem;
+      color: #0284c7;
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       ACORDEONES DE REFERENCIA RÁPIDA
+       ========================================================= */
+    .accordions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .accordion {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .accordion-trigger:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .accordion-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+    }
+
+    .accordion-title-wrap svg {
+      color: var(--primary);
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .accordion.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .accordion.open .accordion-body {
+      display: block;
+      padding-top: 16px;
+    }
+
+    /* Tabla PTA */
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 12.5px;
-    }
-    .ref-table thead tr {
-      background: var(--ink);
-      color: white;
-    }
-    .ref-table th {
-      padding: 10px 16px;
+      font-size: 0.84rem;
       text-align: left;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
     }
-    .ref-table td {
-      padding: 9px 16px;
-      border-bottom: 1px solid #eee;
-    }
-    .ref-table tbody tr:nth-child(even) { background: #fafafa; }
-    .ref-table .phoneme-cell {
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 15px;
-    }
-    .ref-table .sonoro { color: var(--success); }
-    .ref-table .sordo { color: #c62828; }
 
-    /* ── Responsive ── */
-    @media (max-width: 600px) {
-      .header { padding: 28px 20px 24px; }
-      .header h1 { font-size: 22px; }
-      .main { padding: 24px 16px 48px; }
-      .btn-primary { width: 100%; text-align: center; }
+    thead {
+      background-color: var(--bg-subtle);
+    }
+
+    th {
+      padding: 10px 14px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-secondary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-bold {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .row-danger {
+      background-color: #fef2f2;
+    }
+
+    .text-danger {
+      color: var(--red-text);
+      font-weight: 700;
+    }
+
+    /* Nota ocupacional & RUNT tip */
+    .box-note {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .steps-list {
+      padding-left: 20px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .steps-list code {
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: #0f172a;
+    }
+
+    /* =========================================================
+       TOAST FLOTANTE DE COPIADO
+       ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast svg {
+      color: #34d399;
+    }
+
+    /* Pie de página */
+    .app-footer {
+      text-align: center;
+      padding: 18px 20px 28px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>Expansor de Fonemas</h1>
-    <p>Transforma sustituciones abreviadas en descripciones fonológicas completas</p>
+  <!-- ENCABEZADO -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 10v3" />
+            <path d="M6 6v11" />
+            <path d="M10 3v18" />
+            <path d="M14 8v7" />
+            <path d="M18 5v13" />
+            <path d="M22 10v3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Generador de Notas de Evolución · CRC</h1>
+          <p class="brand-subtitle">Fonoaudiología · Resolución 30355 de 2022 (Colombia)</p>
+        </div>
+      </div>
+
+      <button type="button" id="btnReset" class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        Nuevo paciente / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container">
+    <div class="workspace-grid">
+
+      <!-- COLUMNA IZQUIERDA: ENTRADAS -->
+      <section class="card" aria-label="Datos del aspirante">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Datos del Aspirante</h2>
+            <p class="card-desc">Seleccione la licencia e ingrese los valores PTA.</p>
+          </div>
+          <span id="selectedGroupTag" class="group-tag g1">Grupo 1</span>
+        </div>
+
+        <!-- 1. Categoría de Licencia -->
+        <div class="section-block">
+          <div class="field-label">1. Categoría de Licencia</div>
+
+          <div class="group-header">
+            <span class="group-tag g1">Grupo 1 · Particular (Placa amarilla)</span>
+          </div>
+          <div class="license-grid-g1">
+            <button type="button" class="license-pill" data-license="A1" data-group="1">
+              <span class="license-code">A1</span>
+              <span class="license-sub">Moto &lt;125cc</span>
+            </button>
+            <button type="button" class="license-pill" data-license="A2" data-group="1">
+              <span class="license-code">A2</span>
+              <span class="license-sub">Moto &gt;125cc</span>
+            </button>
+            <button type="button" class="license-pill active" data-license="B1" data-group="1">
+              <span class="license-code">B1</span>
+              <span class="license-sub">Carro part.</span>
+            </button>
+          </div>
+
+          <div class="group-header">
+            <span class="group-tag g2">Grupo 2 · Público / Pesados (Placa blanca)</span>
+          </div>
+          <div class="license-grid-g2">
+            <button type="button" class="license-pill" data-license="B2" data-group="2">
+              <span class="license-code">B2</span>
+            </button>
+            <button type="button" class="license-pill" data-license="B3" data-group="2">
+              <span class="license-code">B3</span>
+            </button>
+            <button type="button" class="license-pill" data-license="C1" data-group="2">
+              <span class="license-code">C1</span>
+            </button>
+            <button type="button" class="license-pill" data-license="C2" data-group="2">
+              <span class="license-code">C2</span>
+            </button>
+            <button type="button" class="license-pill" data-license="C3" data-group="2">
+              <span class="license-code">C3</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 2. Audiometría (PTA OD y OI) -->
+        <div class="section-block">
+          <div class="field-label">2. Promedio de Tonos Puros (PTA)</div>
+
+          <div class="pta-grid">
+            <!-- Oído Derecho -->
+            <div>
+              <label for="ptaRight" class="ear-label">
+                <span class="dot dot-right"></span> Oído Derecho (OD)
+              </label>
+              <div class="input-wrapper">
+                <input type="text" inputmode="decimal" id="ptaRight" class="number-input" placeholder="Ej: 20 o 40,5" autocomplete="off" />
+                <span class="input-unit">dB</span>
+              </div>
+              <div id="badgeRight" class="ear-badge">Sin dato</div>
+            </div>
+
+            <!-- Oído Izquierdo -->
+            <div>
+              <label for="ptaLeft" class="ear-label">
+                <span class="dot dot-left"></span> Oído Izquierdo (OI)
+              </label>
+              <div class="input-wrapper">
+                <input type="text" inputmode="decimal" id="ptaLeft" class="number-input" placeholder="Ej: 25 o 40,5" autocomplete="off" />
+                <span class="input-unit">dB</span>
+              </div>
+              <div id="badgeLeft" class="ear-badge">Sin dato</div>
+            </div>
+          </div>
+
+          <!-- Mini-calculadora opcional de PTA -->
+          <button type="button" id="btnToggleCalc" class="calc-toggle" aria-expanded="false">
+            <span class="calc-toggle-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <line x1="8" y1="6" x2="16" y2="6" />
+                <line x1="8" y1="10" x2="16" y2="10" />
+                <line x1="8" y1="14" x2="12" y2="14" />
+                <line x1="8" y1="18" x2="12" y2="18" />
+              </svg>
+              Calcular PTA desde 500, 1000 y 2000 Hz
+            </span>
+            <svg id="calcChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          <div id="calcPanel" class="calc-panel">
+            <div class="calc-row">
+              <div class="calc-row-title">
+                <span class="dot dot-right"></span> Oído Derecho (500 · 1000 · 2000 Hz)
+              </div>
+              <div class="freq-grid">
+                <input type="number" id="od500" class="freq-input" placeholder="500 Hz" min="0" max="120" step="5" />
+                <input type="number" id="od1000" class="freq-input" placeholder="1000 Hz" min="0" max="120" step="5" />
+                <input type="number" id="od2000" class="freq-input" placeholder="2000 Hz" min="0" max="120" step="5" />
+              </div>
+            </div>
+            <div class="calc-row">
+              <div class="calc-row-title">
+                <span class="dot dot-left"></span> Oído Izquierdo (500 · 1000 · 2000 Hz)
+              </div>
+              <div class="freq-grid">
+                <input type="number" id="oi500" class="freq-input" placeholder="500 Hz" min="0" max="120" step="5" />
+                <input type="number" id="oi1000" class="freq-input" placeholder="1000 Hz" min="0" max="120" step="5" />
+                <input type="number" id="oi2000" class="freq-input" placeholder="2000 Hz" min="0" max="120" step="5" />
+              </div>
+            </div>
+            <p class="calc-hint">Al completar las 3 frecuencias de un oído, el PTA se calcula y rellena automáticamente.</p>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 3. Edad del aspirante -->
+        <div class="section-block">
+          <label for="ageInput" class="field-label">
+            <span>3. Edad del aspirante</span>
+            <span style="font-weight: 500; font-size: 0.75rem; color: var(--text-muted);">Para recordatorio de renovación</span>
+          </label>
+          <div class="input-wrapper">
+            <input type="number" id="ageInput" class="number-input" min="16" max="110" step="1" placeholder="Ej: 45" />
+            <span class="input-unit">años</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: RESULTADOS EN VIVO -->
+      <section class="results-column" aria-label="Resultados y Nota de Evolución">
+
+        <!-- Tarjeta Principal: Nota de Evolución -->
+        <div class="card">
+          <div class="status-bar">
+            <div class="pills-group">
+              <span id="statusPill" class="status-pill">Pendiente de PTA</span>
+              <span id="codePill" class="code-pill" style="display: none;"></span>
+            </div>
+          </div>
+
+          <h2 class="card-title" style="margin-bottom: 4px;">Nota de Evolución</h2>
+          <p id="noteMeta" class="note-meta">Licencia B1 (Grupo 1) · Ingrese el PTA de ambos oídos.</p>
+
+          <textarea
+            id="evolutionNote"
+            class="note-textarea"
+            placeholder="La nota de evolución aparecerá aquí automáticamente en cuanto ingrese los valores de PTA de ambos oídos..."
+          ></textarea>
+
+          <button type="button" id="btnCopyNote" class="btn btn-primary btn-full" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="copyBtnLabel">Copiar nota</span>
+          </button>
+        </div>
+
+        <!-- Tarjeta Separada: Recordatorio de Periodicidad de Renovación -->
+        <div class="renewal-card">
+          <div class="renewal-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <div class="renewal-content">
+            <div class="renewal-top">
+              <h3 class="renewal-title">Recordatorio: Periodicidad de renovación</h3>
+              <span class="renewal-tag">No se incluye en la nota</span>
+            </div>
+            <p id="renewalValue" class="renewal-value">Ingrese la edad del aspirante para calcular la vigencia.</p>
+            <p id="renewalRule" class="renewal-rule" style="display: none;"></p>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ACORDEONES DE REFERENCIA RÁPIDA -->
+    <section class="accordions-wrap" aria-label="Referencias rápidas">
+
+      <!-- Acordeón 1: Tabla de Rangos PTA -->
+      <div class="accordion">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="accordion-title-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3h18v18H3z" />
+              <path d="M3 9h18" />
+              <path d="M3 15h18" />
+              <path d="M9 3v18" />
+            </svg>
+            Tabla de rangos PTA (Resolución 30355 de 2022)
+          </span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="accordion-body">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Clasificación</th>
+                  <th>Grupo 1 (A1, A2, B1)</th>
+                  <th>Grupo 2 (B2, B3, C1, C2, C3)</th>
+                  <th>Código Restricción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-bold">Audición normal</td>
+                  <td>0 a 25 dB</td>
+                  <td>0 a 25 dB</td>
+                  <td>Sin restricción</td>
+                </tr>
+                <tr>
+                  <td class="td-bold">Pérdida leve</td>
+                  <td>26 a 40 dB</td>
+                  <td>26 a 40 dB</td>
+                  <td>36 - PAL</td>
+                </tr>
+                <tr>
+                  <td class="td-bold">Pérdida moderada</td>
+                  <td>41 a 55 dB</td>
+                  <td>41 a 55 dB</td>
+                  <td>37 - PAM</td>
+                </tr>
+                <tr>
+                  <td class="td-bold">Pérdida moderada/severa</td>
+                  <td>56 a 70 dB</td>
+                  <td>56 a 70 dB</td>
+                  <td>38 - PAMS</td>
+                </tr>
+                <tr>
+                  <td class="td-bold">Pérdida grave</td>
+                  <td>71 a 90 dB</td>
+                  <td>71 a 80 dB</td>
+                  <td>39 - PAG</td>
+                </tr>
+                <tr class="row-danger">
+                  <td class="td-bold text-danger">Pérdida profunda</td>
+                  <td>≥ 91 dB</td>
+                  <td class="text-danger">≥ 81 dB (NO APTO)</td>
+                  <td>40 - PAP / NO APTO</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="calc-hint" style="margin-top: 10px;">
+            Criterio de decimales: solo cambia de clasificación al alcanzar el valor exacto del siguiente rango (ej. 40,1 a 40,9 dB sigue siendo Leve; a partir de 41,0 dB pasa a Moderada).
+          </p>
+        </div>
+      </div>
+
+      <!-- Acordeón 2: Nota de Evolución Ocupacional -->
+      <div class="accordion">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="accordion-title-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            Nota de Evolución Ocupacional (SST)
+          </span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="accordion-body">
+          <div id="occNoteText" class="box-note">
+            Sensibilidad auditiva dentro de los rangos esperados acorde a las normativas ocupacionales y de Salud y Seguridad en el Trabajo (SST). Se dan recomendaciones de salud auditiva al usuario. El usuario es apto para las labores establecidas y/o requeridas en la empresa o lugar de trabajo.
+          </div>
+          <button type="button" id="btnCopyOcc" class="btn btn-secondary btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            Copiar nota ocupacional
+          </button>
+        </div>
+      </div>
+
+      <!-- Acordeón 3: Tip rápido para pegar en el RUNT -->
+      <div class="accordion">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="accordion-title-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            Tip rápido: Cómo habilitar pegar la nota en el RUNT
+          </span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="accordion-body">
+          <ol class="steps-list">
+            <li>Hacer <strong>clic derecho</strong> sobre la casilla de Nota de Evolución en el sistema y elegir <strong>"Inspeccionar"</strong>.</li>
+            <li>En la subventana que se abre (texto sombreado), buscar el atributo <code>onpaste="return false"</code>.</li>
+            <li>Dar <strong>un solo clic</strong> sobre <code>onpaste="return false"</code> y presionar la tecla <strong>Suprimir (Del)</strong> para eliminarlo.</li>
+            <li>¡Listo! La casilla ya permitirá pegar la Nota de Evolución con <code>Ctrl + V</code>.</li>
+          </ol>
+          <p class="calc-hint" style="margin-top: 12px;">
+            Portal RUNT: <a href="https://portalpublico.runt.gov.co/#/consulta-ciudadano-documento/consulta/consulta-ciudadano-documento" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 600;">Abrir consulta ciudadano RUNT</a>
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Herramienta clínica de apoyo para Fonoaudiología en CRC · Resolución 30355 de 2022 · Funciona 100% local sin enviar datos.
+  </footer>
+
+  <!-- Toast de confirmación de copiado -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="toastText">Nota copiada al portapapeles</span>
   </div>
 
-  <div class="main" id="app"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
   <script>
-    const { useState, useCallback } = React;
-    const e = React.createElement;
+    (function () {
+      'use strict';
 
-    // ── Phoneme table ──
-    const TABLE = {
-      "m":  { modo:"nasal", punto:"bilabial", sonoridad:"sonoro" },
-      "\u0271": { modo:"nasal", punto:"labiodental", sonoridad:"sonoro" },
-      "n":  { modo:"nasal", punto:"alveolar", sonoridad:"sonoro" },
-      "\u00f1": { modo:"nasal", punto:"palatal", sonoridad:"sonoro" },
-      "\u0272": { modo:"nasal", punto:"palatal", sonoridad:"sonoro" },
-      "\u014b": { modo:"nasal", punto:"velar", sonoridad:"sonoro" },
-      "p":  { modo:"oclusivo", punto:"bilabial", sonoridad:"sordo" },
-      "b":  { modo:"oclusivo", punto:"bilabial", sonoridad:"sonoro" },
-      "t":  { modo:"oclusivo", punto:"alveolar", sonoridad:"sordo" },
-      "d":  { modo:"oclusivo", punto:"alveolar", sonoridad:"sonoro" },
-      "k":  { modo:"oclusivo", punto:"velar", sonoridad:"sordo" },
-      "g":  { modo:"oclusivo", punto:"velar", sonoridad:"sonoro" },
-      "f":  { modo:"fricativo", punto:"labiodental", sonoridad:"sordo" },
-      "v":  { modo:"fricativo", punto:"labiodental", sonoridad:"sonoro" },
-      "s":  { modo:"fricativo", punto:"alveolar", sonoridad:"sordo" },
-      "\u029d": { modo:"fricativo", punto:"palatal", sonoridad:"sordo" },
-      "x":  { modo:"fricativo", punto:"velar", sonoridad:"sordo" },
-      "j":  { modo:"fricativo", punto:"velar", sonoridad:"sordo" },
-      "\u0263": { modo:"fricativo", punto:"velar", sonoridad:"sonoro" },
-      "rr": { modo:"vibrante m\u00faltiple", punto:"alveolar", sonoridad:"sonoro" },
-      "r":  { modo:"vibrante simple", punto:"alveolar", sonoridad:"sonoro" },
-      "\u027e": { modo:"vibrante simple", punto:"alveolar", sonoridad:"sonoro" },
-      "l":  { modo:"lateral", punto:"alveolar", sonoridad:"sonoro" },
-      "\u028e": { modo:"lateral", punto:"palatal", sonoridad:"sonoro" },
-      "ll": { modo:"lateral", punto:"palatal", sonoridad:"sonoro" },
-      "t\u0283": { modo:"africado", punto:"palatal", sonoridad:"sordo" },
-      "ch": { modo:"africado", punto:"palatal", sonoridad:"sordo" },
-      "w":  { modo:"deslizante", punto:"labiovelar", sonoridad:"sonoro" },
-      "\u025f": { modo:"deslizante", punto:"palatal", sonoridad:"sonoro" },
-      "h":  { modo:"deslizante", punto:"glotal", sonoridad:"sordo" },
-    };
-
-    // Display-only entries for the reference table
-    const TABLE_DISPLAY = ["m","\u0271","n","\u00f1","\u014b","p","b","t","d","k","g",
-      "f","v","s","\u029d","x","\u0263","rr","r","l","\u028e","ll","ch","w","\u025f","h"];
-
-    function getInfo(ph) {
-      const p = ph.toLowerCase().trim();
-      return TABLE[p] || null;
-    }
-
-    function processText(text) {
-      const re = /(?:la\s+)?["«\u201c]([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u029d\u0263\u027e\u028e\u014b\u0272\u0271\u0283\u025f]{1,3})["»\u201d]\s+por\s+(?:la\s+)?["«\u201c]([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u029d\u0263\u027e\u028e\u014b\u0272\u0271\u0283\u025f]{1,3})["»\u201d](?:\s+(?:en\s+)?(?:\()?(\w+)\s+por\s+(\w+)(?:\))?)?/gi;
-
-      const reps = [];
-      const result = text.replace(re, function(match, ph1, ph2, w1, w2) {
-        const i1 = getInfo(ph1);
-        const i2 = getInfo(ph2);
-        if (!i1 || !i2) return match;
-        let word = "";
-        if (w1 && w2) word = " en (" + w1 + " por " + w2 + ")";
-        const expanded = "proceso de sustituci\u00f3n del fonema " +
-          i1.modo + " " + i1.punto + " " + i1.sonoridad + " /" + ph1 + "/ por " +
-          i2.modo + " " + i2.punto + " " + i2.sonoridad + " /" + ph2 + "/" + word;
-        reps.push({ original: match.trim(), expanded: expanded });
-        return expanded;
-      });
-
-      return { result: result, replacements: reps };
-    }
-
-    const EXAMPLE = "En la evaluaci\u00f3n del habla del paciente se observan los siguientes errores:\n" +
-      "- Sustituci\u00f3n de la \"d\" por la \"l\" en codo por colo\n" +
-      "- Sustituci\u00f3n de la \"t\" por la \"d\"\n" +
-      "- Sustituci\u00f3n de la \"s\" por la \"f\"\n" +
-      "- Sustituci\u00f3n de la \"k\" por la \"t\" en casa por tasa\n" +
-      "- Sustituci\u00f3n de la \"r\" por la \"d\" en cara por cada\n" +
-      "- Omisi\u00f3n de la \"s\" en posici\u00f3n final de palabra";
-
-    function App() {
-      const [input, setInput] = useState("");
-      const [output, setOutput] = useState(null);
-      const [copied, setCopied] = useState(false);
-
-      const handleProcess = useCallback(function() {
-        setOutput(processText(input));
-        setCopied(false);
-      }, [input]);
-
-      const handleCopy = useCallback(function() {
-        if (output) {
-          navigator.clipboard.writeText(output.result);
-          setCopied(true);
-          setTimeout(function() { setCopied(false); }, 2000);
-        }
-      }, [output]);
-
-      const loadExample = function() {
-        setInput(EXAMPLE);
-        setOutput(null);
-        setCopied(false);
+      /**
+       * Estado principal de la aplicación
+       */
+      const state = {
+        license: 'B1',
+        group: 1
       };
 
-      return e("div", null,
-        // How it works
-        e("div", { className: "how-box" },
-          e("strong", null, "\u00bfC\u00f3mo funciona?"), e("br"),
-          "Detecta patrones como ",
-          e("code", null, "\"d\" por la \"l\""),
-          " y los expande autom\u00e1ticamente usando la tabla de fonemas:", e("br"),
-          e("em", null, "\u00abproceso de sustituci\u00f3n del fonema oclusivo alveolar sonoro /d/ por lateral alveolar sonoro /l/\u00bb")
-        ),
+      /**
+       * Catálogo de niveles de severidad para comparar oídos y colorear badges
+       */
+      const SEVERITY = {
+        NORMAL: { rank: 0, label: 'Audición normal', code: null, badgeClass: 'level-normal' },
+        LEVE: { rank: 1, label: 'Pérdida leve', code: '36 - PAL', badgeClass: 'level-mild' },
+        MODERADA: { rank: 2, label: 'Pérdida moderada', code: '37 - PAM', badgeClass: 'level-mod' },
+        MODERADA_SEVERA: { rank: 3, label: 'Pérdida moderada/severa', code: '38 - PAMS', badgeClass: 'level-severe' },
+        GRAVE: { rank: 4, label: 'Pérdida grave', code: '39 - PAG', badgeClass: 'level-severe' },
+        PROFUNDA: { rank: 5, label: 'Pérdida profunda', code: '40 - PAP', badgeClass: 'level-profound' }
+      };
 
-        // Label + example button
-        e("div", { className: "label-row" },
-          e("span", { className: "label" }, "Texto del informe"),
-          e("button", { className: "btn btn-ghost", onClick: loadExample }, "Cargar ejemplo")
-        ),
+      // Referencias DOM
+      const licensePills = document.querySelectorAll('.license-pill');
+      const selectedGroupTag = document.getElementById('selectedGroupTag');
+      const ptaRightInput = document.getElementById('ptaRight');
+      const ptaLeftInput = document.getElementById('ptaLeft');
+      const badgeRight = document.getElementById('badgeRight');
+      const badgeLeft = document.getElementById('badgeLeft');
+      const ageInput = document.getElementById('ageInput');
+      const btnReset = document.getElementById('btnReset');
 
-        // Textarea
-        e("textarea", {
-          className: "textarea",
-          value: input,
-          onChange: function(ev) { setInput(ev.target.value); setOutput(null); },
-          placeholder: "Pega aqu\u00ed el texto de tu informe con sustituciones como:\n\"d\" por la \"l\" en codo por colo"
-        }),
+      const statusPill = document.getElementById('statusPill');
+      const codePill = document.getElementById('codePill');
+      const noteMeta = document.getElementById('noteMeta');
+      const evolutionNote = document.getElementById('evolutionNote');
+      const btnCopyNote = document.getElementById('btnCopyNote');
+      const copyBtnLabel = document.getElementById('copyBtnLabel');
 
-        // Process button
-        e("button", {
-          className: "btn btn-primary",
-          disabled: !input.trim(),
-          onClick: handleProcess
-        }, "Procesar informe"),
+      const renewalValue = document.getElementById('renewalValue');
+      const renewalRule = document.getElementById('renewalRule');
 
-        // Output
-        output && e("div", { className: "output-area" },
-          output.replacements.length > 0
-            ? e("div", { className: "replacements-box" },
-                e("div", { className: "replacements-title" },
-                  output.replacements.length + " sustituci\u00f3n(es) expandida(s):"),
-                output.replacements.map(function(r, i) {
-                  return e("div", { className: "replacement-item", key: i },
-                    e("div", { className: "replacement-old" }, r.original),
-                    e("div", { className: "replacement-new" }, "\u2192 " + r.expanded)
-                  );
-                })
-              )
-            : e("div", { className: "warn-box" },
-                "No se encontraron patrones de sustituci\u00f3n. Aseg\u00farate de usar el formato: \"X\" por la \"Y\""
-              ),
+      // Mini-calculadora PTA
+      const btnToggleCalc = document.getElementById('btnToggleCalc');
+      const calcPanel = document.getElementById('calcPanel');
+      const calcChevron = document.getElementById('calcChevron');
+      const odFreqs = [document.getElementById('od500'), document.getElementById('od1000'), document.getElementById('od2000')];
+      const oiFreqs = [document.getElementById('oi500'), document.getElementById('oi1000'), document.getElementById('oi2000')];
 
-          // Result label + copy
-          e("div", { className: "label-row", style: { marginBottom: 8 } },
-            e("span", { className: "label" }, "Resultado"),
-            e("button", {
-              className: "btn btn-copy" + (copied ? " copied" : ""),
-              onClick: handleCopy
-            }, copied ? "\u2713 Copiado" : "Copiar")
-          ),
+      // Ocupacional y Toast
+      const btnCopyOcc = document.getElementById('btnCopyOcc');
+      const occNoteText = document.getElementById('occNoteText');
+      const toastEl = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
 
-          e("div", { className: "result-box" }, output.result)
-        ),
+      /**
+       * Clasifica un valor de PTA según el grupo (Resolución 30355 de 2022).
+       * Criterio de umbral exacto (truncado): solo sube de nivel al alcanzar
+       * el límite inferior exacto del siguiente rango (ej. 40.9 -> Leve; 41.0 -> Moderada).
+       */
+      function classifyPTA(pta, group) {
+        if (pta < 26) return 'NORMAL';
+        if (pta < 41) return 'LEVE';
+        if (pta < 56) return 'MODERADA';
+        if (pta < 71) return 'MODERADA_SEVERA';
 
-        // Reference table
-        e("details", null,
-          e("summary", null, "Ver tabla de fonemas de referencia"),
-          e("table", { className: "ref-table" },
-            e("thead", null,
-              e("tr", null,
-                e("th", null, "Fonema"),
-                e("th", null, "Modo"),
-                e("th", null, "Punto"),
-                e("th", null, "Sonoridad")
-              )
-            ),
-            e("tbody", null,
-              TABLE_DISPLAY.map(function(ph, i) {
-                var info = TABLE[ph];
-                return e("tr", { key: ph + i },
-                  e("td", { className: "phoneme-cell" }, "/" + ph + "/"),
-                  e("td", null, info.modo),
-                  e("td", null, info.punto),
-                  e("td", { className: info.sonoridad === "sonoro" ? "sonoro" : "sordo" }, info.sonoridad)
-                );
-              })
-            )
-          )
-        )
-      );
-    }
+        if (group === 1) {
+          return pta < 91 ? 'GRAVE' : 'PROFUNDA';
+        } else {
+          return pta < 81 ? 'GRAVE' : 'PROFUNDA';
+        }
+      }
 
-    ReactDOM.createRoot(document.getElementById("app")).render(e(App));
+      /**
+       * Devuelve la nota de evolución exacta (verbatim) según licencia, grupo, severidad y lateralidad
+       */
+      function getEvolutionNote(license, group, severityKey, side) {
+        // Normal (G1 & G2)
+        if (severityKey === 'NORMAL') {
+          return 'Agudeza auditiva dentro de los parámetros esperados en ambos oídos. Apto sin restricciones ni adaptaciones acorde a la Resolución 30355 de 2022.';
+        }
+
+        const sideAmbos = side === 'right'
+          ? 'en oído derecho'
+          : side === 'left'
+            ? 'en oído izquierdo'
+            : 'en ambos oídos';
+
+        const sideBilateral = side === 'right'
+          ? 'en oído derecho'
+          : side === 'left'
+            ? 'en oído izquierdo'
+            : 'bilateral';
+
+        // GRUPO 1 (A1, A2, B1)
+        if (group === 1) {
+          if (severityKey === 'LEVE') {
+            return `Descenso auditivo de tipo leve ${sideAmbos}. Se le recomienda al usuario asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto sin restricciones ni adaptaciones - 36 Pérdida Auditiva Leve PAL.`;
+          }
+
+          const visualAid = license === 'B1'
+            ? 'Requiere ayuda visual: un espejo retrovisor frontal panorámico, dos espejos laterales convexos.'
+            : 'Requiere ayuda visual: dos espejos laterales convexos.';
+
+          const g1Details = {
+            MODERADA: {
+              desc: 'moderado',
+              code: '37 - Pérdida Auditiva Moderada PAM'
+            },
+            MODERADA_SEVERA: {
+              desc: 'moderado/severo',
+              code: '38 - Pérdida Auditiva Moderada/Severa PAMS'
+            },
+            GRAVE: {
+              desc: 'de tipo grave',
+              code: '39 - Pérdida Auditiva Grave PAG'
+            },
+            PROFUNDA: {
+              desc: 'de tipo profundo',
+              code: '40 - Pérdida Auditiva Profunda PAP'
+            }
+          };
+
+          const detail = g1Details[severityKey];
+          return `Descenso auditivo ${detail.desc} ${sideBilateral}. Se recomienda asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Según la Resolución 30355 de 2022, el usuario es apto con restricciones y adaptaciones. ${detail.code}. ${visualAid} El vehículo debe portar el símbolo de sordera, hipoacusia o dificultad de comunicación.`;
+        }
+
+        // GRUPO 2 (B2, B3, C1, C2, C3)
+        if (severityKey === 'LEVE') {
+          return `Descenso auditivo de tipo leve ${sideAmbos}. Se le recomienda al usuario asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto sin restricciones ni adaptaciones - 36 Pérdida Auditiva Leve PAL - Se requieren exámenes auditivos anuales.`;
+        }
+
+        if (severityKey === 'MODERADA') {
+          return `Descenso auditivo moderado ${sideAmbos}. Se recomienda asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones y adaptaciones - 37 Pérdida Auditiva Moderada PAM. Requiere ayuda auditiva (audífono). Control auditivo semestral. El vehículo debe portar el símbolo de sordera e hipoacusia o dificultad de comunicación.`;
+        }
+
+        if (severityKey === 'MODERADA_SEVERA') {
+          if (side === 'both') {
+            return 'Descenso auditivo moderado/severo bilateral. Se recomienda asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones y adaptaciones - 38 Pérdida Auditiva Moderada/Severa PAMS. Requiere ayuda auditiva (audífono). Ayuda visual con modificaciones en los espejos laterales y retrovisor panorámico. Control auditivo semestral. El vehículo debe portar el símbolo de sordera e hipoacusia o dificultad de comunicación.';
+          }
+          return `Descenso auditivo moderado/severo ${sideBilateral}. Se recomienda asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones y adaptaciones - 38 Pérdida Auditiva Moderada/Severa PAMS. Requiere ayuda auditiva (audífono). Ayuda visual: modificación en espejos laterales y retrovisor panorámico. Control auditivo semestral. El vehículo debe portar el símbolo de sordera e hipoacusia o dificultad de comunicación.`;
+        }
+
+        if (severityKey === 'GRAVE') {
+          if (side === 'both') {
+            return 'Descenso auditivo de tipo grave bilateral. Se recomienda asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones y adaptaciones - 39 Pérdida Auditiva Grave PAG. Requiere ayuda auditiva (audífono). Ayuda visual con modificaciones en los espejos laterales y retrovisor panorámico. Control auditivo semestral. El vehículo debe portar el símbolo de sordera e hipoacusia o dificultad de comunicación.';
+          }
+          return `Descenso auditivo de tipo grave ${sideBilateral}. Se recomienda asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones y adaptaciones - 39 Pérdida Auditiva Grave PAG. Requiere ayuda auditiva (audífono). Ayuda visual: modificación en espejos laterales y retrovisor panorámico. Control auditivo semestral. El vehículo debe portar el símbolo de sordera e hipoacusia o dificultad de comunicación.`;
+        }
+
+        // Profunda en Grupo 2 (>= 81 dB / > 80 dB)
+        return 'El usuario presenta niveles de agudeza auditiva que se encuentran fuera de los parámetros establecidos para la aprobación. Por lo anterior, y de acuerdo con lo dispuesto en la Resolución 30355 de 2022, se determina como NO APTO.';
+      }
+
+      /**
+       * Actualiza el badge individual debajo de cada input de oído
+       */
+      function renderEarBadge(badgeEl, severityKey) {
+        badgeEl.className = 'ear-badge';
+        if (!severityKey) {
+          badgeEl.textContent = 'Sin dato';
+          return;
+        }
+        const info = SEVERITY[severityKey];
+        badgeEl.textContent = info.label;
+        badgeEl.classList.add(info.badgeClass);
+      }
+
+      /**
+       * Actualiza el recordatorio de periodicidad de renovación (separado de la nota)
+       */
+      function updateRenewal() {
+        const age = parseInt(ageInput.value, 10);
+        if (isNaN(age) || age <= 0) {
+          renewalValue.textContent = 'Ingrese la edad del aspirante para calcular la vigencia.';
+          renewalRule.style.display = 'none';
+          return;
+        }
+
+        let period = '';
+        let rule = '';
+
+        if (state.group === 1) {
+          if (age < 60) {
+            period = 'Cada 10 años';
+            rule = `Grupo 1 (${state.license}) · Menores de 60 años.`;
+          } else if (age <= 80) {
+            period = 'Cada 5 años';
+            rule = `Grupo 1 (${state.license}) · Entre 60 y 80 años.`;
+          } else {
+            period = 'Cada 1 año';
+            rule = `Grupo 1 (${state.license}) · Mayores de 80 años.`;
+          }
+        } else {
+          if (age <= 60) {
+            period = 'Cada 3 años';
+            rule = `Grupo 2 (${state.license}) · Hasta los 60 años.`;
+          } else {
+            period = 'Cada 1 año';
+            rule = `Grupo 2 (${state.license}) · Mayores de 60 años.`;
+          }
+        }
+
+        renewalValue.innerHTML = `Renovar: <strong>${period}</strong> (Edad: ${age} años)`;
+        renewalRule.textContent = rule;
+        renewalRule.style.display = 'block';
+      }
+
+      /**
+       * Recalcula clasificación, estado, nota de evolución y recordatorio
+       */
+      function updateAll() {
+        updateRenewal();
+
+        const rawR = ptaRightInput.value.trim().replace(',', '.');
+        const rawL = ptaLeftInput.value.trim().replace(',', '.');
+        const valR = parseFloat(rawR);
+        const valL = parseFloat(rawL);
+
+        const validR = rawR !== '' && !isNaN(valR) && valR >= 0;
+        const validL = rawL !== '' && !isNaN(valL) && valL >= 0;
+
+        const keyR = validR ? classifyPTA(valR, state.group) : null;
+        const keyL = validL ? classifyPTA(valL, state.group) : null;
+
+        renderEarBadge(badgeRight, keyR);
+        renderEarBadge(badgeLeft, keyL);
+
+        if (!validR || !validL) {
+          statusPill.className = 'status-pill';
+          statusPill.textContent = 'Pendiente de PTA';
+          codePill.style.display = 'none';
+          evolutionNote.value = '';
+          btnCopyNote.disabled = true;
+          noteMeta.textContent = `Licencia ${state.license} (Grupo ${state.group}) · Ingrese el PTA de ambos oídos.`;
+          return;
+        }
+
+        // Comparar severidad para elegir el oído más desfavorable o bilateral
+        const rankR = SEVERITY[keyR].rank;
+        const rankL = SEVERITY[keyL].rank;
+
+        let worstKey = keyR;
+        let side = 'both';
+
+        if (rankR > rankL) {
+          worstKey = keyR;
+          side = 'right';
+        } else if (rankL > rankR) {
+          worstKey = keyL;
+          side = 'left';
+        } else {
+          worstKey = keyR;
+          side = 'both';
+        }
+
+        // Configurar status pill y code pill
+        const isNoApto = state.group === 2 && worstKey === 'PROFUNDA';
+        const isAptoSin = worstKey === 'NORMAL' || worstKey === 'LEVE';
+
+        statusPill.className = 'status-pill';
+        if (isNoApto) {
+          statusPill.classList.add('no-apto');
+          statusPill.textContent = 'NO APTO';
+          codePill.style.display = 'inline-flex';
+          codePill.textContent = 'Grupo 2 · ≥ 81 dB';
+        } else if (isAptoSin) {
+          statusPill.classList.add('apto-sin');
+          statusPill.textContent = 'APTO SIN RESTRICCIONES';
+          if (SEVERITY[worstKey].code) {
+            codePill.style.display = 'inline-flex';
+            codePill.textContent = SEVERITY[worstKey].code;
+          } else {
+            codePill.style.display = 'none';
+          }
+        } else {
+          statusPill.classList.add('apto-con');
+          statusPill.textContent = 'APTO CON RESTRICCIONES';
+          codePill.style.display = 'inline-flex';
+          codePill.textContent = SEVERITY[worstKey].code;
+        }
+
+        // Generar texto exacto
+        const noteText = getEvolutionNote(state.license, state.group, worstKey, side);
+        evolutionNote.value = noteText;
+        btnCopyNote.disabled = false;
+
+        const sideSummary = worstKey === 'NORMAL'
+          ? 'Audición normal bilateral'
+          : side === 'right'
+            ? 'Oído más desfavorable: Derecho (OD)'
+            : side === 'left'
+              ? 'Oído más desfavorable: Izquierdo (OI)'
+              : 'Mismo grado en ambos oídos (Bilateral)';
+
+        noteMeta.textContent = `Licencia ${state.license} (Grupo ${state.group}) · ${sideSummary}`;
+      }
+
+      /**
+       * Calcula el promedio PTA a partir de las 3 frecuencias (500, 1000, 2000 Hz)
+       */
+      function bindFrequencyCalc(freqInputs, targetInput) {
+        freqInputs.forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const vals = freqInputs.map(function (el) {
+              return parseFloat(el.value);
+            });
+            if (vals.every(function (v) { return !isNaN(v) && v >= 0; })) {
+              const avg = (vals[0] + vals[1] + vals[2]) / 3;
+              targetInput.value = Math.round(avg * 10) / 10;
+              updateAll();
+            }
+          });
+        });
+      }
+
+      bindFrequencyCalc(odFreqs, ptaRightInput);
+      bindFrequencyCalc(oiFreqs, ptaLeftInput);
+
+      /**
+       * Copiado seguro compatible con iframes (document.execCommand + fallback)
+       */
+      let toastTimer = null;
+      function showToast(message) {
+        toastText.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      function copyToClipboard(text, onSuccess) {
+        let copied = false;
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.left = '-9999px';
+          document.body.appendChild(temp);
+          temp.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch (e) {
+          copied = false;
+        }
+
+        if (copied) {
+          onSuccess();
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(function () {});
+        }
+      }
+
+      // Eventos: Selección de licencia
+      licensePills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          licensePills.forEach(function (p) { p.classList.remove('active'); });
+          pill.classList.add('active');
+          state.license = pill.dataset.license;
+          state.group = parseInt(pill.dataset.group, 10);
+
+          selectedGroupTag.textContent = `Grupo ${state.group}`;
+          selectedGroupTag.className = `group-tag ${state.group === 1 ? 'g1' : 'g2'}`;
+
+          updateAll();
+        });
+      });
+
+      // Eventos: Entradas en tiempo real
+      ptaRightInput.addEventListener('input', updateAll);
+      ptaLeftInput.addEventListener('input', updateAll);
+      ageInput.addEventListener('input', updateRenewal);
+
+      // Evento: Limpiar / Nuevo paciente
+      btnReset.addEventListener('click', function () {
+        ptaRightInput.value = '';
+        ptaLeftInput.value = '';
+        ageInput.value = '';
+        odFreqs.forEach(function (el) { el.value = ''; });
+        oiFreqs.forEach(function (el) { el.value = ''; });
+        updateAll();
+        ptaRightInput.focus();
+      });
+
+      // Evento: Mostrar/Ocultar calculadora PTA
+      btnToggleCalc.addEventListener('click', function () {
+        const isOpen = calcPanel.classList.toggle('open');
+        btnToggleCalc.setAttribute('aria-expanded', String(isOpen));
+        calcChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // Evento: Copiar Nota de Evolución
+      let btnTimer = null;
+      btnCopyNote.addEventListener('click', function () {
+        const text = evolutionNote.value.trim();
+        if (!text) return;
+
+        copyToClipboard(text, function () {
+          btnCopyNote.classList.add('copied');
+          copyBtnLabel.textContent = '¡Nota copiada!';
+          showToast('Nota de evolución copiada al portapapeles');
+
+          clearTimeout(btnTimer);
+          btnTimer = setTimeout(function () {
+            btnCopyNote.classList.remove('copied');
+            copyBtnLabel.textContent = 'Copiar nota';
+          }, 2000);
+        });
+      });
+
+      // Evento: Copiar Nota Ocupacional
+      btnCopyOcc.addEventListener('click', function () {
+        const text = occNoteText.textContent.trim();
+        copyToClipboard(text, function () {
+          showToast('Nota ocupacional copiada al portapapeles');
+        });
+      });
+
+      // Eventos: Acordeones colapsables
+      document.querySelectorAll('.accordion-trigger').forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+          const accordion = trigger.closest('.accordion');
+          const isOpen = accordion.classList.toggle('open');
+          trigger.setAttribute('aria-expanded', String(isOpen));
+        });
+      });
+
+      // Inicialización
+      updateAll();
+    })();
   </script>
 </body>
 </html>
