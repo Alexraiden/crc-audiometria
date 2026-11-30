@@ -197,6 +197,92 @@
     }
 
     /* =========================================================
+       TARJETA DE ACCESO RÁPIDO: AUDICIÓN NORMAL (1 CLIC)
+       ========================================================= */
+    .quick-normal-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius-card);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quick-normal-info {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .quick-normal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .quick-normal-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--green-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .quick-normal-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background-color: #ffffff;
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .quick-normal-preview {
+      font-size: 0.82rem;
+      color: #065f46;
+      line-height: 1.45;
+      opacity: 0.9;
+    }
+
+    .btn-quick-normal {
+      background-color: #059669;
+      color: #ffffff;
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-quick-normal:hover {
+      background-color: #047857;
+      transform: translateY(-1px);
+    }
+
+    .btn-quick-normal:active {
+      transform: translateY(0);
+    }
+
+    .btn-quick-normal.copied {
+      background-color: #0f766e;
+    }
+
+    @media (max-width: 680px) {
+      .btn-quick-normal {
+        width: 100%;
+      }
+    }
+
+    /* =========================================================
        LAYOUT PRINCIPAL
        ========================================================= */
     .main-container {
@@ -943,6 +1029,36 @@
 
   <!-- CONTENIDO PRINCIPAL -->
   <main class="main-container">
+
+    <!-- ACCESO RÁPIDO: AUDICIÓN NORMAL (1 CLIC) -->
+    <section class="quick-normal-card" aria-label="Acceso rápido Audición Normal">
+      <div class="quick-normal-info">
+        <div class="quick-normal-header">
+          <h2 class="quick-normal-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            Acceso rápido: Audición Normal (G1 y G2)
+          </h2>
+          <span class="quick-normal-badge">Sin llenar campos</span>
+        </div>
+        <p class="quick-normal-preview">
+          «Agudeza auditiva dentro de los parámetros esperados en ambos oídos. Apto sin restricciones ni adaptaciones acorde a la Resolución 30355 de 2022.»
+        </p>
+      </div>
+
+      <button type="button" id="btnQuickNormal" class="btn btn-quick-normal">
+        <span id="quickNormalIcon" aria-hidden="true" style="display: inline-flex; align-items: center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </span>
+        <span id="quickNormalLabel">Copiar nota Normal (1 clic)</span>
+      </button>
+    </section>
+
     <div class="workspace-grid">
 
       <!-- COLUMNA IZQUIERDA: ENTRADAS -->
@@ -1269,6 +1385,14 @@
       const evolutionNote = document.getElementById('evolutionNote');
       const btnCopyNote = document.getElementById('btnCopyNote');
       const copyBtnLabel = document.getElementById('copyBtnLabel');
+
+      // Botón de acceso rápido: Audición Normal (1 clic)
+      const NORMAL_NOTE_TEXT = 'Agudeza auditiva dentro de los parámetros esperados en ambos oídos. Apto sin restricciones ni adaptaciones acorde a la Resolución 30355 de 2022.';
+      const btnQuickNormal = document.getElementById('btnQuickNormal');
+      const quickNormalIcon = document.getElementById('quickNormalIcon');
+      const quickNormalLabel = document.getElementById('quickNormalLabel');
+      const ICON_COPY_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>';
+      const ICON_CHECK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>';
 
       const renewalValue = document.getElementById('renewalValue');
       const renewalRule = document.getElementById('renewalRule');
@@ -1612,22 +1736,22 @@
       ptaLeftInput.addEventListener('input', updateAll);
       ageInput.addEventListener('input', updateRenewal);
 
-      // Evento: Limpiar / Nuevo paciente
-      btnReset.addEventListener('click', function () {
-        ptaRightInput.value = '';
-        ptaLeftInput.value = '';
-        ageInput.value = '';
-        odFreqs.forEach(function (el) { el.value = ''; });
-        oiFreqs.forEach(function (el) { el.value = ''; });
-        updateAll();
-        ptaRightInput.focus();
-      });
+      // Evento: Copiar Nota Normal (1 clic)
+      let quickNormalTimer = null;
+      btnQuickNormal.addEventListener('click', function () {
+        copyToClipboard(NORMAL_NOTE_TEXT, function () {
+          btnQuickNormal.classList.add('copied');
+          quickNormalIcon.innerHTML = ICON_CHECK_SVG;
+          quickNormalLabel.textContent = '¡Nota normal copiada!';
+          showToast('Nota de audición normal copiada al portapapeles');
 
-      // Evento: Mostrar/Ocultar calculadora PTA
-      btnToggleCalc.addEventListener('click', function () {
-        const isOpen = calcPanel.classList.toggle('open');
-        btnToggleCalc.setAttribute('aria-expanded', String(isOpen));
-        calcChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+          clearTimeout(quickNormalTimer);
+          quickNormalTimer = setTimeout(function () {
+            btnQuickNormal.classList.remove('copied');
+            quickNormalIcon.innerHTML = ICON_COPY_SVG;
+            quickNormalLabel.textContent = 'Copiar nota Normal (1 clic)';
+          }, 2000);
+        });
       });
 
       // Evento: Copiar Nota de Evolución
