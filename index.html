@@ -1117,24 +1117,12 @@
 
         <div class="divider"></div>
 
-        <!-- 2. Audiometría (PTA OD y OI) -->
+        <!-- 2. Audiometría (PTA OI y OD) -->
         <div class="section-block">
           <div class="field-label">2. Promedio de Tonos Puros (PTA)</div>
 
           <div class="pta-grid">
-            <!-- Oído Derecho -->
-            <div>
-              <label for="ptaRight" class="ear-label">
-                <span class="dot dot-right"></span> Oído Derecho (OD)
-              </label>
-              <div class="input-wrapper">
-                <input type="text" inputmode="decimal" id="ptaRight" class="number-input" placeholder="Ej: 20 o 40,1" autocomplete="off" />
-                <span class="input-unit">dB</span>
-              </div>
-              <div id="badgeRight" class="ear-badge">Sin dato</div>
-            </div>
-
-            <!-- Oído Izquierdo -->
+            <!-- Oído Izquierdo (primero / izquierda) -->
             <div>
               <label for="ptaLeft" class="ear-label">
                 <span class="dot dot-left"></span> Oído Izquierdo (OI)
@@ -1144,6 +1132,18 @@
                 <span class="input-unit">dB</span>
               </div>
               <div id="badgeLeft" class="ear-badge">Sin dato</div>
+            </div>
+
+            <!-- Oído Derecho (segundo / derecha) -->
+            <div>
+              <label for="ptaRight" class="ear-label">
+                <span class="dot dot-right"></span> Oído Derecho (OD)
+              </label>
+              <div class="input-wrapper">
+                <input type="text" inputmode="decimal" id="ptaRight" class="number-input" placeholder="Ej: 20 o 40,1" autocomplete="off" />
+                <span class="input-unit">dB</span>
+              </div>
+              <div id="badgeRight" class="ear-badge">Sin dato</div>
             </div>
           </div>
 
@@ -1167,22 +1167,22 @@
           <div id="calcPanel" class="calc-panel">
             <div class="calc-row">
               <div class="calc-row-title">
-                <span class="dot dot-right"></span> Oído Derecho (500 · 1000 · 2000 Hz)
-              </div>
-              <div class="freq-grid">
-                <input type="number" id="od500" class="freq-input" placeholder="500 Hz" min="0" max="120" step="5" />
-                <input type="number" id="od1000" class="freq-input" placeholder="1000 Hz" min="0" max="120" step="5" />
-                <input type="number" id="od2000" class="freq-input" placeholder="2000 Hz" min="0" max="120" step="5" />
-              </div>
-            </div>
-            <div class="calc-row">
-              <div class="calc-row-title">
                 <span class="dot dot-left"></span> Oído Izquierdo (500 · 1000 · 2000 Hz)
               </div>
               <div class="freq-grid">
                 <input type="number" id="oi500" class="freq-input" placeholder="500 Hz" min="0" max="120" step="5" />
                 <input type="number" id="oi1000" class="freq-input" placeholder="1000 Hz" min="0" max="120" step="5" />
                 <input type="number" id="oi2000" class="freq-input" placeholder="2000 Hz" min="0" max="120" step="5" />
+              </div>
+            </div>
+            <div class="calc-row">
+              <div class="calc-row-title">
+                <span class="dot dot-right"></span> Oído Derecho (500 · 1000 · 2000 Hz)
+              </div>
+              <div class="freq-grid">
+                <input type="number" id="od500" class="freq-input" placeholder="500 Hz" min="0" max="120" step="5" />
+                <input type="number" id="od1000" class="freq-input" placeholder="1000 Hz" min="0" max="120" step="5" />
+                <input type="number" id="od2000" class="freq-input" placeholder="2000 Hz" min="0" max="120" step="5" />
               </div>
             </div>
             <p class="calc-hint">Al completar las 3 frecuencias de un oído, el PTA se calcula y rellena automáticamente.</p>
@@ -1780,6 +1780,24 @@
           const isOpen = accordion.classList.toggle('open');
           trigger.setAttribute('aria-expanded', String(isOpen));
         });
+      });
+
+      // Evento: Mostrar / ocultar mini-calculadora de PTA
+      btnToggleCalc.addEventListener('click', function () {
+        const isOpen = calcPanel.classList.toggle('open');
+        btnToggleCalc.setAttribute('aria-expanded', String(isOpen));
+        calcChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // Evento: Nuevo paciente / Limpiar campos
+      btnReset.addEventListener('click', function () {
+        ptaLeftInput.value = '';
+        ptaRightInput.value = '';
+        ageInput.value = '';
+        oiFreqs.forEach(function (el) { el.value = ''; });
+        odFreqs.forEach(function (el) { el.value = ''; });
+        updateAll();
+        ptaLeftInput.focus();
       });
 
       // Inicialización
