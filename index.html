@@ -1460,7 +1460,8 @@
         // GRUPO 1 (A1, A2, B1)
         if (group === 1) {
           if (severityKey === 'LEVE') {
-            return `Descenso auditivo de tipo leve ${sideAmbos}. Se le recomienda al usuario asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto sin restricciones ni adaptaciones - 36 Pérdida Auditiva Leve PAL.`;
+            const endingDot = side === 'right' ? '.' : '';
+            return `Descenso auditivo de tipo leve ${sideAmbos}. Se le recomienda al usuario asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones sin adaptaciones - 36 Pérdida Auditiva Leve PAL${endingDot}`;
           }
 
           const visualAid = license === 'B1'
@@ -1492,7 +1493,7 @@
 
         // GRUPO 2 (B2, B3, C1, C2, C3)
         if (severityKey === 'LEVE') {
-          return `Descenso auditivo de tipo leve ${sideAmbos}. Se le recomienda al usuario asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto sin restricciones ni adaptaciones - 36 Pérdida Auditiva Leve PAL - Se requieren exámenes auditivos anuales.`;
+          return `Descenso auditivo de tipo leve ${sideAmbos}. Se le recomienda al usuario asistir a consulta audiológica y/o ORL para manejo y conducta a seguir. Acorde a la Resolución 30355 de 2022, el usuario es apto con restricciones sin adaptaciones - 36 Pérdida Auditiva Leve PAL - Se requieren exámenes auditivos anuales.`;
         }
 
         if (severityKey === 'MODERADA') {
@@ -1619,7 +1620,8 @@
 
         // Configurar status pill y code pill
         const isNoApto = state.group === 2 && worstKey === 'PROFUNDA';
-        const isAptoSin = worstKey === 'NORMAL' || worstKey === 'LEVE';
+        const isNormal = worstKey === 'NORMAL';
+        const isLeve = worstKey === 'LEVE';
 
         statusPill.className = 'status-pill';
         if (isNoApto) {
@@ -1627,15 +1629,15 @@
           statusPill.textContent = 'NO APTO';
           codePill.style.display = 'inline-flex';
           codePill.textContent = 'Grupo 2 · ≥ 81 dB';
-        } else if (isAptoSin) {
+        } else if (isNormal) {
           statusPill.classList.add('apto-sin');
           statusPill.textContent = 'APTO SIN RESTRICCIONES';
-          if (SEVERITY[worstKey].code) {
-            codePill.style.display = 'inline-flex';
-            codePill.textContent = SEVERITY[worstKey].code;
-          } else {
-            codePill.style.display = 'none';
-          }
+          codePill.style.display = 'none';
+        } else if (isLeve) {
+          statusPill.classList.add('apto-con');
+          statusPill.textContent = 'APTO CON RESTRICCIONES (SIN ADAPTACIONES)';
+          codePill.style.display = 'inline-flex';
+          codePill.textContent = SEVERITY[worstKey].code;
         } else {
           statusPill.classList.add('apto-con');
           statusPill.textContent = 'APTO CON RESTRICCIONES';
