@@ -402,6 +402,7 @@
     }
 
     .license-pill {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -418,6 +419,94 @@
     .license-pill:hover {
       border-color: var(--primary-border);
       background-color: var(--bg-subtle);
+      z-index: 20;
+    }
+
+    .license-pill:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      z-index: 20;
+    }
+
+    /* Tooltip estilizado al pasar el cursor o enfocar cada categoría */
+    .license-pill[data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      width: max-content;
+      max-width: 230px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: center;
+      white-space: normal;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 40;
+    }
+
+    .license-pill[data-tooltip]::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: #0f172a transparent transparent transparent;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 40;
+    }
+
+    .license-pill[data-tooltip]:hover::after,
+    .license-pill[data-tooltip]:focus-visible::after,
+    .license-pill[data-tooltip]:hover::before,
+    .license-pill[data-tooltip]:focus-visible::before {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Ajuste de bordes para que el tooltip nunca se corte en los extremos */
+    .license-grid-g1 .license-pill:first-child[data-tooltip]::after,
+    .license-grid-g2 .license-pill:first-child[data-tooltip]::after {
+      left: 0;
+      transform: translateX(0) translateY(4px);
+      text-align: left;
+    }
+
+    .license-grid-g1 .license-pill:first-child[data-tooltip]:hover::after,
+    .license-grid-g1 .license-pill:first-child[data-tooltip]:focus-visible::after,
+    .license-grid-g2 .license-pill:first-child[data-tooltip]:hover::after,
+    .license-grid-g2 .license-pill:first-child[data-tooltip]:focus-visible::after {
+      transform: translateX(0) translateY(0);
+    }
+
+    .license-grid-g1 .license-pill:last-child[data-tooltip]::after,
+    .license-grid-g2 .license-pill:last-child[data-tooltip]::after {
+      left: auto;
+      right: 0;
+      transform: translateX(0) translateY(4px);
+      text-align: right;
+    }
+
+    .license-grid-g1 .license-pill:last-child[data-tooltip]:hover::after,
+    .license-grid-g1 .license-pill:last-child[data-tooltip]:focus-visible::after,
+    .license-grid-g2 .license-pill:last-child[data-tooltip]:hover::after,
+    .license-grid-g2 .license-pill:last-child[data-tooltip]:focus-visible::after {
+      transform: translateX(0) translateY(0);
     }
 
     .license-pill.active {
@@ -986,6 +1075,75 @@
       color: #34d399;
     }
 
+    /* =========================================================
+       MODAL / POP-UP INICIAL (UNA SOLA VEZ)
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+      width: 100%;
+      max-width: 390px;
+      padding: 26px 24px 22px;
+      text-align: center;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--primary-border);
+    }
+
+    .modal-message {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .modal-btn-ok {
+      min-width: 120px;
+      padding: 10px 26px;
+      font-size: 0.92rem;
+    }
+
     /* Pie de página */
     .app-footer {
       text-align: center;
@@ -1079,15 +1237,15 @@
             <span class="group-tag g1">Grupo 1 · Particular (Placa amarilla)</span>
           </div>
           <div class="license-grid-g1">
-            <button type="button" class="license-pill" data-license="A1" data-group="1">
+            <button type="button" class="license-pill" data-license="A1" data-group="1" data-tooltip="Moto con cilindraje menor a 125 cc (Particular - placa amarilla)">
               <span class="license-code">A1</span>
               <span class="license-sub">Moto &lt;125cc</span>
             </button>
-            <button type="button" class="license-pill" data-license="A2" data-group="1">
+            <button type="button" class="license-pill" data-license="A2" data-group="1" data-tooltip="Moto con cilindraje mayor a 125 cc (Particular - placa amarilla)">
               <span class="license-code">A2</span>
               <span class="license-sub">Moto &gt;125cc</span>
             </button>
-            <button type="button" class="license-pill active" data-license="B1" data-group="1">
+            <button type="button" class="license-pill active" data-license="B1" data-group="1" data-tooltip="Carro particular: motocarros, cuatrimotos, automóviles, camperos, camionetas (Particular - placa amarilla)">
               <span class="license-code">B1</span>
               <span class="license-sub">Carro part.</span>
             </button>
@@ -1097,19 +1255,19 @@
             <span class="group-tag g2">Grupo 2 · Público / Pesados (Placa blanca)</span>
           </div>
           <div class="license-grid-g2">
-            <button type="button" class="license-pill" data-license="B2" data-group="2">
+            <button type="button" class="license-pill" data-license="B2" data-group="2" data-tooltip="Camiones rígidos, busetas y buses de servicio particular">
               <span class="license-code">B2</span>
             </button>
-            <button type="button" class="license-pill" data-license="B3" data-group="2">
+            <button type="button" class="license-pill" data-license="B3" data-group="2" data-tooltip="Vehículos articulados y tractocamiones particulares">
               <span class="license-code">B3</span>
             </button>
-            <button type="button" class="license-pill" data-license="C1" data-group="2">
+            <button type="button" class="license-pill" data-license="C1" data-group="2" data-tooltip="Carro público: taxi, camperos, camionetas con placa blanca y microbuses de servicio público">
               <span class="license-code">C1</span>
             </button>
-            <button type="button" class="license-pill" data-license="C2" data-group="2">
+            <button type="button" class="license-pill" data-license="C2" data-group="2" data-tooltip="Carro público: busetas, buses de servicio público, camiones rígidos">
               <span class="license-code">C2</span>
             </button>
-            <button type="button" class="license-pill" data-license="C3" data-group="2">
+            <button type="button" class="license-pill" data-license="C3" data-group="2" data-tooltip="Carro público: camiones doble troque / mulas">
               <span class="license-code">C3</span>
             </button>
           </div>
@@ -1345,6 +1503,19 @@
     <span id="toastText">Nota copiada al portapapeles</span>
   </div>
 
+  <!-- Pop-up inicial (se muestra una sola vez por navegador/dispositivo) -->
+  <div id="maureModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="maureModalMessage">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      </div>
+      <p id="maureModalMessage" class="modal-message">MaurE, Ya te hiciste el piercing?</p>
+      <button type="button" id="btnCloseMaureModal" class="btn btn-primary modal-btn-ok">OK</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1407,6 +1578,11 @@
       // Toast
       const toastEl = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
+
+      // Pop-up inicial único
+      const POPUP_STORAGE_KEY = 'crc_maure_popup_seen';
+      const maureModal = document.getElementById('maureModal');
+      const btnCloseMaureModal = document.getElementById('btnCloseMaureModal');
 
       /**
        * Convierte una cadena con coma o punto decimal en número válido
@@ -1640,7 +1816,7 @@
           codePill.textContent = SEVERITY[worstKey].code;
         } else {
           statusPill.classList.add('apto-con');
-          statusPill.textContent = 'APTO CON RESTRICCIONES';
+          statusPill.textContent = 'APTO CON RESTRICCIONES Y ADAPTACIONES';
           codePill.style.display = 'inline-flex';
           codePill.textContent = SEVERITY[worstKey].code;
         }
@@ -1802,8 +1978,47 @@
         ptaLeftInput.focus();
       });
 
+      /**
+       * Gestión del pop-up inicial único (localStorage)
+       */
+      function closeMaureModal() {
+        maureModal.classList.remove('open');
+        try {
+          localStorage.setItem(POPUP_STORAGE_KEY, 'true');
+        } catch (e) {
+          // Ignorar si localStorage no está disponible
+        }
+      }
+
+      function initMaureModal() {
+        let alreadySeen = false;
+        try {
+          alreadySeen = localStorage.getItem(POPUP_STORAGE_KEY) === 'true';
+        } catch (e) {
+          alreadySeen = false;
+        }
+
+        if (!alreadySeen) {
+          maureModal.classList.add('open');
+          btnCloseMaureModal.focus();
+        }
+      }
+
+      btnCloseMaureModal.addEventListener('click', closeMaureModal);
+      maureModal.addEventListener('click', function (event) {
+        if (event.target === maureModal) {
+          closeMaureModal();
+        }
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && maureModal.classList.contains('open')) {
+          closeMaureModal();
+        }
+      });
+
       // Inicialización
       updateAll();
+      initMaureModal();
     })();
   </script>
 </body>
